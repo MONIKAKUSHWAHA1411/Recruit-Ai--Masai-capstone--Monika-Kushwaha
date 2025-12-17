@@ -1,0 +1,442 @@
+{
+  "name": "MASAI-Capstone-RecruitAI",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        160
+      ],
+      "id": "018eba87-5ef5-4cdb-a503-aafda9895009",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97bf7d1f-a8ec-44c9-a09b-7555800adbbf",
+              "name": "job_title",
+              "value": "Backend Engineer (Node.js)",
+              "type": "string"
+            },
+            {
+              "id": "cf8f527f-3029-49b2-bb5c-cdc1526bb93b",
+              "name": "job_description",
+              "value": "We need a Backend Engineer with Node.js, REST APIs, SQL/Postgres, Docker, and basic AWS. Experience with testing (Jest), authentication (JWT/OAuth), and good system design. Bonus: Redis, message queues.",
+              "type": "string"
+            },
+            {
+              "id": "edaea6c1-2d3a-47e7-bc9c-a4d96bd5a2ee",
+              "name": "resume_text",
+              "value": "3.2 years experience building APIs with Node.js/Express. Built CRUD + auth flows, integrated Postgres and MongoDB. Deployed on AWS EC2, used Docker for local dev. Implemented JWT auth. Basic unit tests with Jest in one project. Worked on performance improvements and logging. Some exposure to Redis.",
+              "type": "string"
+            },
+            {
+              "id": "26b5a440-d50d-4663-bf7b-7ef3284183c3",
+              "name": "must_have_skills",
+              "value": "Node.js, REST APIs, Postgres/SQL, Docker, AWS, Testing (Jest), Auth (JWT/OAuth)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -432,
+        160
+      ],
+      "id": "ad9b6a77-e909-4672-aeeb-537cfb77e5d1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Evaluate the candidate resume against the job.\n\nReturn ONLY this JSON schema:\n\n{\n  \"match_score\": number, \n  \"recommendation\": \"Strong Yes\" | \"Yes\" | \"Maybe\" | \"No\",\n  \"strengths\": string[],\n  \"missing_skills\": string[],\n  \"red_flags\": string[],\n  \"short_summary\": string,\n  \"reasoning_bullets\": string[]\n}\n\nRules:\n- match_score must be 0 to 100 (integer).\n- missing_skills should list skills from MUST_HAVE that are not clearly present.\n- red_flags should be factual and minimal.\n- short_summary must be 1-2 lines.\n\nINPUT:\nJOB_TITLE: {{$json.job_title}}\nJOB_DESCRIPTION: {{$json.job_description}}\nMUST_HAVE: {{$json.must_have_skills}}\nRESUME: {{$json.resume_text}}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a strict resume screening engine. Output ONLY valid JSON. No markdown. No extra text.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -176,
+        -48
+      ],
+      "id": "cdba6d6c-9393-4507-8296-2e3750d1214d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -208,
+        176
+      ],
+      "id": "1da091fc-077b-4dbd-bcf2-c88769d9c221",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "EvXKLVLNnQtCepjT",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"match_score\": 85,\n  \"recommendation\": \"Yes\",\n  \"strengths\": [\"Node.js APIs\", \"JWT auth\", \"Docker usage\"],\n  \"missing_skills\": [\"OAuth\", \"System design depth\"],\n  \"red_flags\": [\"Limited testing depth mentioned\"],\n  \"short_summary\": \"Good Node.js backend fit with solid API and auth experience; improve testing and OAuth depth.\",\n  \"reasoning_bullets\": [\n    \"Has Node.js/Express and REST API experience\",\n    \"Mentions Postgres/SQL and AWS EC2\",\n    \"Docker is present\",\n    \"Testing exists but appears basic\",\n    \"OAuth not clearly demonstrated\"\n  ]\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        176
+      ],
+      "id": "2d94d933-8840-4fce-87fb-3979150345ef",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        384
+      ],
+      "id": "a8673294-96f4-44f1-906b-0058c88a2e90",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "EvXKLVLNnQtCepjT",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "823b79e0-dad2-44bf-b045-1a6438a32134",
+              "name": "match_score",
+              "value": "={{ $json.output.match_score }}",
+              "type": "number"
+            },
+            {
+              "id": "af36397c-8628-4534-b1e3-e162e1e8cff2",
+              "name": "recommendation",
+              "value": "={{ $json.output.recommendation }}",
+              "type": "string"
+            },
+            {
+              "id": "15838af9-e55a-464b-87b9-1639395719cd",
+              "name": "missing_skills",
+              "value": "={{ $json.output.missing_skills }}",
+              "type": "array"
+            },
+            {
+              "id": "57816e53-09e0-4300-bd24-c02d83c83c97",
+              "name": "strengths",
+              "value": "={{ $json.output.strengths }}",
+              "type": "array"
+            },
+            {
+              "id": "cb71721a-16d5-48f4-aa0b-ce1eabff8051",
+              "name": "red_flags",
+              "value": "={{ $json.output.red_flags }}",
+              "type": "array"
+            },
+            {
+              "id": "5e6168b1-7d5b-43da-9ba0-4d47249431c2",
+              "name": "short_summary",
+              "value": "={{ $json.output.short_summary }}",
+              "type": "string"
+            },
+            {
+              "id": "65495c8d-4e72-47b9-81f0-a0f3a6b185e3",
+              "name": "reasoning_bullets",
+              "value": "={{ $json.output.reasoning_bullets }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        160
+      ],
+      "id": "34a66187-bbfe-4916-a19d-8f1677971e71",
+      "name": "Result node"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "candidate-update",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -816,
+        640
+      ],
+      "id": "c4531851-ea0a-44b1-a8d3-cf05e39d35a5",
+      "name": "the Webhook Node (The Entry Point)",
+      "webhookId": "ee03dee3-8c4d-4c61-bb87-285bfbb99a65"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Shortlist",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "507d6923-5fa1-4415-96c1-99f044f818ae"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Shortlisted"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "dbf89383-6a48-4b07-8b08-088ae4d2b48e",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "Reject",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rejected"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        640
+      ],
+      "id": "c37ee901-0976-4371-b2ec-edcc888495e6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.candidate_email }}",
+        "subject": "=Exciting news: Your application for {{ $json.body.job_title }}",
+        "emailType": "text",
+        "message": "=Dear {{ $json.body.candidate_name }},  We have reviewed your evaluation for the {{ $json.body.job_title }} position. With a match score of {{ $json.body.score }}%, we are impressed with your qualifications and would like to move forward with your candidacy.  Best regards, Hiring Team\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        576
+      ],
+      "id": "c1288c4f-b169-424b-b3c7-242a11ae1839",
+      "name": "Shortlisted email",
+      "webhookId": "203ba68a-45c0-46f5-b4bd-d2b46b6b03dc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4RscTuwCMg49wVmQ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.candidate_email }}",
+        "subject": "=Update regarding your application for {{ $json.body.job_title }}",
+        "emailType": "text",
+        "message": "=\"Dear {{ $json.body.candidate_name }},  Thank you for your interest in the {{ $json.body.job_title }} role. After careful consideration, we have decided to move forward with other candidates whose profiles more closely match our current requirements.  We wish you the best of luck in your job search.  Sincerely, Recruitment Team\"",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        784
+      ],
+      "id": "bb8d5a3d-450d-4aeb-8484-0cd9c29db8ae",
+      "name": "Regret to Inform mail",
+      "webhookId": "6cdf5cda-0077-4cce-922f-653dfdef12d9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "4RscTuwCMg49wVmQ",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Result node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "the Webhook Node (The Entry Point)": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Shortlisted email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Regret to Inform mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "db84225f-63af-460a-abd1-890acf7ce14b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "74e8395c4d38aa21cc4e301dcc2a65c0e88543644c3033ea00d0a52fccf39263"
+  },
+  "id": "373O0SNwGawKNP8l",
+  "tags": []
+}
